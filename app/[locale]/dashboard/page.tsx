@@ -273,7 +273,7 @@ export default function Dashboard() {
 
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={{ opacity: 1, x: 0 }}
             className="glass p-6 md:p-8 rounded-[32px] md:rounded-[40px] border-white/5 space-y-6 md:space-y-8 lg:col-span-2"
           >
             <div className="flex items-center justify-between">

@@ -28,17 +28,20 @@ export default function EmailAnalyzer() {
     setIsAnalyzing(true);
     setResult(null);
 
-    // Simulated AI Logic
-    setTimeout(async () => {
-      const isDangerous = emailContent.toLowerCase().includes("password") || emailContent.toLowerCase().includes("urgent") || emailContent.toLowerCase().includes("http");
+    try {
+      const response = await fetch("https://humanfirewall-backend.onrender.com/api/classify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ emailBody: emailContent }),
+      });
+      if (!response.ok) throw new Error("Backend connection failed");
+      const data = await response.json();
+      
       const analysisResult = {
-        classification: isDangerous ? (emailContent.toLowerCase().includes("password") ? "Dangerous" : "Suspicious") : "Safe",
-        confidence: isDangerous ? 94 : 98,
-        indicators: isDangerous ? [
-           { label: "Urgency Language", detected: emailContent.toLowerCase().includes("urgent") },
-           { label: "Suspicious Link", detected: emailContent.toLowerCase().includes("http") },
-           { label: "Credential Request", detected: emailContent.toLowerCase().includes("password") }
-        ].filter(i => i.detected).map(i => i.label) : [],
+        classification: data.safety === "safe" ? "Safe" : data.safety === "suspicious" ? "Suspicious" : "Dangerous",
+        confidence: Math.round(data.confidence * 100),
+        indicators: data.indicators || [],
+        reason: data.reason
       };
 
       if (profile) {
@@ -46,8 +49,11 @@ export default function EmailAnalyzer() {
       }
       
       setResult(analysisResult);
+    } catch (err) {
+      console.error("Analysis error:", err);
+    } finally {
       setIsAnalyzing(false);
-    }, 2000);
+    }
   };
 
   return (
@@ -58,8 +64,8 @@ export default function EmailAnalyzer() {
             <Sparkles className="w-3 h-3" />
             <span>AI Neural Analysis</span>
           </div>
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">Email <span className="text-primary">Analyzer</span></h1>
-          <p className="text-white/50 text-base md:text-lg">Deep content inspection for phishing markers and spoofing tactics.</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">Message <span className="text-primary">Analyzer</span></h1>
+          <p className="text-white/50 text-base md:text-lg">Social engineering detection for SMS, WhatsApp, or Emails.</p>
         </header>
 
         <motion.div 
@@ -68,10 +74,10 @@ export default function EmailAnalyzer() {
            className="glass p-6 md:p-8 rounded-[32px] md:rounded-[40px] border-white/5 space-y-6"
         >
           <div className="space-y-4">
-             <label className="text-sm font-bold text-white/50 uppercase tracking-widest px-2">Email Content / Headers</label>
+             <label className="text-sm font-bold text-white/50 uppercase tracking-widest px-2">Message Content</label>
              <textarea
                className="w-full h-64 bg-white/5 border border-white/10 rounded-3xl p-6 focus:outline-none focus:border-primary/30 transition-all resize-none text-white/80"
-               placeholder="Paste the full email content or headers here for deep analysis..."
+               placeholder="Paste the message content here for deep neural analysis..."
                value={emailContent}
                onChange={(e) => setEmailContent(e.target.value)}
              />

@@ -103,7 +103,15 @@ export const getUserProfile = async (uid: string) => {
 // Firestore helper functions
 export const saveEmailAnalysis = async (uid: string, analysis: any) => {
   return await addDoc(collection(db, "emails"), {
-    uid,
+    user_uid: uid,
+    ...analysis,
+    timestamp: Timestamp.now()
+  });
+};
+
+export const saveUPIAnalysis = async (uid: string, analysis: any) => {
+  return await addDoc(collection(db, "upi_scans"), {
+    user_uid: uid,
     ...analysis,
     timestamp: Timestamp.now()
   });
@@ -112,7 +120,7 @@ export const saveEmailAnalysis = async (uid: string, analysis: any) => {
 export const getEmailsByUserId = async (uid: string) => {
   const q = query(
     collection(db, "emails"), 
-    where("uid", "==", uid),
+    where("user_uid", "==", uid),
     orderBy("timestamp", "desc")
   );
   const querySnapshot = await getDocs(q);

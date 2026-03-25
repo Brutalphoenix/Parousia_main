@@ -321,7 +321,7 @@ export default function AdminPanel() {
                           <th className="pb-4 px-4">Sender</th>
                           <th className="pb-4 px-4">Subject</th>
                           <th className="pb-4 px-4 text-center">Classification</th>
-                          <th className="pb-4 px-4 text-right">Date</th>
+                          <th className="pb-4 px-4 text-right">Analyzed At</th>
                        </tr>
                     </thead>
                     <tbody className="divide-y divide-white/5">

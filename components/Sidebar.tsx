@@ -5,7 +5,8 @@ import { Link, usePathname } from "../navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   LayoutDashboard, 
-  MailSearch, 
+  MessageSquare, 
+  Wallet,
   Globe, 
   Inbox, 
   ShieldAlert, 
@@ -24,7 +25,8 @@ const Sidebar = ({ isOpen, setIsOpen }: { isOpen: boolean; setIsOpen: (val: bool
 
   const menuItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-    { name: "Email Analyzer", href: "/email-analyzer", icon: MailSearch },
+    { name: "Message Analyzer", href: "/email-analyzer", icon: MessageSquare },
+    { name: "UPI Analyzer", href: "/upi-analyzer", icon: Wallet },
     { name: "URL Scanner", href: "/url-scanner", icon: Globe },
     { name: "Inbox Scanner", href: "/inbox", icon: Inbox },
     { name: "Training Simulator", href: "/training", icon: ShieldAlert },

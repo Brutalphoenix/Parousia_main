@@ -16,10 +16,97 @@ import {
   Zap,
   Activity,
   ChevronDown,
-  CheckCircle2
+  CheckCircle2,
+  Play
 } from "lucide-react";
 import { Link } from "../navigation";
 import { useTranslations } from "next-intl";
+
+const VideoPanel = ({ title, badge, thumbnail, youtubeId }: any) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="relative group"
+    >
+      <div className="absolute -inset-2 bg-gradient-to-r from-primary/20 to-accent/20 rounded-[32px] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      
+      <div className="relative glass rounded-[24px] border border-white/10 overflow-hidden shadow-xl aspect-video bg-background/40">
+        {!isPlaying ? (
+          <div 
+            className="absolute inset-0 cursor-pointer overflow-hidden"
+            onClick={() => setIsPlaying(true)}
+          >
+            <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent z-10" />
+            <div className={`absolute inset-0 bg-cover bg-center opacity-40 group-hover:scale-110 transition-transform duration-700`} style={{ backgroundImage: `url(${thumbnail})` }} />
+            
+            <motion.div 
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.95 }}
+              className="absolute inset-0 flex items-center justify-center z-20"
+            >
+              <div className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center text-background shadow-[0_0_30px_rgba(0,255,255,0.3)] group-hover:shadow-[0_0_50px_rgba(0,255,255,0.5)] transition-all">
+                <Play className="w-6 h-6 fill-current ml-1" />
+              </div>
+            </motion.div>
+            
+            <div className="absolute bottom-4 left-4 right-4 z-20">
+              <div className="inline-flex items-center space-x-2 px-2 py-0.5 rounded-full bg-primary/20 border border-primary/30 backdrop-blur-md mb-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+                <span className="text-[8px] font-bold uppercase tracking-widest text-primary">{badge}</span>
+              </div>
+              <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors line-clamp-1">{title}</h3>
+            </div>
+          </div>
+        ) : (
+          <iframe 
+            className="w-full h-full"
+            src={`https://www.youtube.com/embed/${youtubeId}?autoplay=1`}
+            title={title}
+            frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          ></iframe>
+        )}
+      </div>
+    </motion.div>
+  );
+};
+
+const VideoShowcase = () => {
+  const videos = [
+    {
+      title: "Learn to be safe from scams",
+      badge: "English",
+      thumbnail: "https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80",
+      youtubeId: "DHOh4h3uOzA"
+    },
+    {
+      title: "ಹಗರಣಗಳಿಂದ ಸುರಕ್ಷಿತವಾಗಿರಲು ಕಲಿಯಿರಿ",
+      badge: "ಕನ್ನಡ (Kannada)",
+      thumbnail: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80",
+      youtubeId: "KgysRiVlAOE"
+    },
+    {
+      title: "घोटालों से सुरक्षित रहना सीखें",
+      badge: "हिंदी (Hindi)",
+      thumbnail: "https://images.unsplash.com/photo-1558494949-ef010cbdcc51?auto=format&fit=crop&q=80",
+      youtubeId: "QhpVz0-uOr8"
+    }
+  ];
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto mb-32 px-4 relative">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full bg-primary/5 blur-[120px] rounded-full pointer-events-none" />
+      {videos.map((v, i) => (
+        <VideoPanel key={i} {...v} />
+      ))}
+    </div>
+  );
+};
 
 const AnalyzerSection = ({ title, description, icon: Icon, placeholder, buttonText, type }: any) => {
   const t = useTranslations("Analyzer");
@@ -292,17 +379,21 @@ const AnalyzerCards = () => {
   return (
     <section id="analyzer" className="pt-24 pb-12 relative overflow-hidden">
       <div className="container mx-auto px-4 md:px-6">
-        <div className="text-center max-w-3xl mx-auto mb-32 space-y-6">
+        <div className="text-center max-w-4xl mx-auto mb-20 space-y-8">
           <div className="inline-flex items-center space-x-2 px-4 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-mono uppercase tracking-[0.3em]">
             <span>{t("platformCapabilities")}</span>
           </div>
-          <h2 className="text-5xl md:text-7xl font-bold tracking-tight">
-            {t("universal")} <span className="text-primary">{t("detection")}</span>
-          </h2>
-          <p className="text-xl text-white/60 leading-relaxed">
-            {t("description")}
-          </p>
-          <div className="flex justify-center pt-8">
+          <div className="space-y-4">
+            <h2 className="text-5xl md:text-7xl font-bold tracking-tight">
+              Universal <span className="text-primary">Detection</span>
+            </h2>
+            <p className="text-xl text-white/60 leading-relaxed max-w-2xl mx-auto">
+              Protecting your digital life across every touchpoint. Our AI engines analyze 
+              threats in real-time, no matter where they come from, ensuring 
+              uncompromising security for your messages, links, and payments.
+            </p>
+          </div>
+          <div className="flex justify-center pt-4">
             <motion.div
               animate={{ y: [0, 10, 0] }}
               transition={{ duration: 2, repeat: Infinity }}
@@ -312,6 +403,8 @@ const AnalyzerCards = () => {
             </motion.div>
           </div>
         </div>
+
+        <VideoShowcase />
 
         <AnalyzerSection
           title={t("upi.title")}
